@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { ErrorBanner } from "@/components/Banner";
 import { createProduct } from "@/lib/actions/product-actions";
+import { FileInput } from "@/components/FileInput";
 
 const SPEC_ROWS = 8;
 const IMAGE_SLOTS = 6;
@@ -124,8 +125,7 @@ export default async function NewProductPage({
             <div className="mt-3 space-y-2">
               {Array.from({ length: IMAGE_SLOTS }).map((_, i) => (
                 <div key={i} className="grid grid-cols-[1fr_140px] gap-2">
-                  <input
-                    type="file"
+                  <FileInput
                     name="images"
                     accept="image/*"
                     className="rounded-md border border-gray-300 px-3 py-2 text-sm file:mr-2"

@@ -7,12 +7,16 @@ respond from a separate admin panel.
 
 ## Running it locally
 
+Copy `.env.example` to `.env`, fill in the Supabase values, then:
+
 ```bash
 npm install
+npx prisma generate
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000). Your local site then uses the same online data as
+the live site, so edits you make locally are real.
 
 ## Logging in
 
@@ -45,9 +49,17 @@ there and they change everywhere.
 
 ## Data & uploads
 
-- Data is stored in a local SQLite database file (`dev.db`), created automatically.
-- Uploaded photos and inquiry attachments are saved to `public/uploads/`.
-- Both are left out of git (see `.gitignore`) since they're local/runtime data, not source code.
+- Data is stored in a Supabase Postgres database.
+- Product and industry photos are in the public `catalog` storage bucket.
+- Files customers attach to inquiries are in the private `inquiries` bucket. Only signed-in staff can
+  open them.
+- Photos are shrunk in the browser before upload. One form can send up to 4MB of files in total.
+
+### Moving the original local data to Supabase
+
+`npm run db:deploy` creates the tables, then `npm run copy-to-supabase` copies `dev.db` and
+`public/uploads`. The copy only reads your local files, and stops if the online database already has
+data. Customers and staff need to sign in again afterwards.
 
 ## Re-seeding sample data
 
@@ -71,9 +83,9 @@ and descriptions.
 
 ## Deploying
 
-This runs anywhere Node.js runs. For real use you'll want to:
-1. Switch the database from SQLite to a hosted database (Postgres is a common choice) — ask me
-   when you're ready and I'll walk through it.
-2. Put uploaded photos somewhere durable (local disk storage works for a single server, but
-   won't survive a redeploy on most hosting platforms).
-3. Set a strong, unique password for the admin account.
+Connect the GitHub repository in Netlify and add `DATABASE_URL`, `SUPABASE_URL` and
+`SUPABASE_SECRET_KEY` as environment variables before the first deploy. Netlify detects Next.js by
+itself.
+
+Do not run the seed script against the live database: it creates an admin account with the published
+`admin123` password.

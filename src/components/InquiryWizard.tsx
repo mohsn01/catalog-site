@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ImagePlus } from "lucide-react";
+import { FileInput } from "@/components/FileInput";
 
 type Category = { id: string; name: string; slug: string };
 
@@ -370,8 +371,8 @@ export function InquiryWizard({ categories, cartCategoryId, isGuest, action }: P
           <label className="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-gray-300 px-4 py-6 text-center text-sm text-gray-500 hover:border-accent">
             <ImagePlus size={22} className="text-gray-400" />
             <span>Upload Images (Optional)</span>
-            <span className="text-xs text-gray-400">JPG, PNG or PDF (Max 10MB each)</span>
-            <input type="file" name="attachments" accept="image/*,application/pdf" multiple className="hidden" />
+            <span className="text-xs text-gray-400">JPG, PNG or PDF (Max 4MB in total)</span>
+            <FileInput name="attachments" accept="image/*,application/pdf" multiple className="hidden" />
           </label>
         </div>
 

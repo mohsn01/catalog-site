@@ -41,7 +41,7 @@ export async function submitGeneralInquiry(formData: FormData) {
   const paths: string[] = [];
   for (const file of files) {
     try {
-      paths.push(await saveUploadedAttachment(file, "inquiries"));
+      paths.push(await saveUploadedAttachment(file));
     } catch {
       // skip files that fail validation (wrong type / too large)
     }

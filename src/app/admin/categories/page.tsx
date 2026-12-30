@@ -3,6 +3,7 @@ import Image from "next/image";
 import { prisma } from "@/lib/prisma";
 import { ErrorBanner } from "@/components/Banner";
 import { createCategory, deleteCategory } from "@/lib/actions/category-actions";
+import { FileInput } from "@/components/FileInput";
 
 export default async function AdminCategoriesPage({
   searchParams,
@@ -100,7 +101,7 @@ export default async function AdminCategoriesPage({
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700">Cover image</label>
-              <input type="file" name="image" accept="image/*" className="mt-1 w-full text-sm" />
+              <FileInput name="image" accept="image/*" className="mt-1 w-full text-sm" />
             </div>
             <button
               type="submit"

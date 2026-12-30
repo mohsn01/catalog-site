@@ -1,14 +1,10 @@
 import { PrismaClient } from "../src/generated/prisma/client";
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcryptjs";
-import path from "path";
 import "dotenv/config";
+import { databaseConfig } from "../src/lib/db-config";
 
-const dbUrl = process.env.DATABASE_URL ?? "file:./dev.db";
-const filePath = dbUrl.replace(/^file:/, "");
-const absolutePath = path.isAbsolute(filePath) ? filePath : path.join(process.cwd(), filePath);
-const adapter = new PrismaBetterSqlite3({ url: absolutePath });
-const prisma = new PrismaClient({ adapter });
+const prisma = new PrismaClient({ adapter: new PrismaPg(databaseConfig()) });
 
 function slugify(input: string) {
   return input

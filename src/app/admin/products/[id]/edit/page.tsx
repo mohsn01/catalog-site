@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { parseSpecs } from "@/lib/specs";
 import { ErrorBanner, SuccessBanner } from "@/components/Banner";
 import { updateProduct, deleteProductImage, deleteProduct } from "@/lib/actions/product-actions";
+import { FileInput } from "@/components/FileInput";
 
 const EXTRA_SPEC_ROWS = 4;
 const IMAGE_SLOTS = 4;
@@ -172,8 +173,7 @@ export default async function EditProductPage({
           <div className="mt-3 space-y-2">
             {Array.from({ length: IMAGE_SLOTS }).map((_, i) => (
               <div key={i} className="grid grid-cols-[1fr_140px] gap-2">
-                <input
-                  type="file"
+                <FileInput
                   name="images"
                   accept="image/*"
                   className="rounded-md border border-gray-300 px-3 py-2 text-sm"
