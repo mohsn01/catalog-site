@@ -1,26 +1,131 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f5f3ee;
+  --foreground: #1a222c;
+  --brand: #243542;
+  --brand-dark: #141d26;
+  --accent: #b7892f;
+  --accent-dark: #8a6522;
+  --verified: #1a7a42;
+  --verified-light: #e8f5ec;
+  --steel: #3d5a6c;
+  --steel-light: #eef2f3;
+
+  /* Editorial K-beauty boutique theme — additive, scoped to .dasom only (see below). */
+  --dasom-cream: #fbf6f0;
+  --dasom-cream-deep: #f2e8dd;
+  --dasom-blush: #e7c3c3;
+  --dasom-blush-dark: #d29e9e;
+  --dasom-plum: #4a2e3a;
+  --dasom-espresso: #3b2a24;
+  --dasom-hairline: rgba(74, 46, 58, 0.14);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-accent: var(--accent);
+  --color-accent-dark: var(--accent-dark);
+  --color-verified: var(--verified);
+  --color-verified-light: var(--verified-light);
+  --color-steel: var(--steel);
+  --color-steel-light: var(--steel-light);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-archivo);
+
+  --color-dasom-cream: var(--dasom-cream);
+  --color-dasom-cream-deep: var(--dasom-cream-deep);
+  --color-dasom-blush: var(--dasom-blush);
+  --color-dasom-blush-dark: var(--dasom-blush-dark);
+  --color-dasom-plum: var(--dasom-plum);
+  --color-dasom-espresso: var(--dasom-espresso);
+  --color-dasom-hairline: var(--dasom-hairline);
+  --font-editorial: var(--font-dasom-serif);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/*
+ * Scope for the editorial K-beauty surfaces (homepage, PDP, cart extras).
+ * Overriding --font-heading locally retargets the existing global h1/h2/h3
+ * rule below without adding new heading selectors or fighting specificity.
+ * Admin, account, and legal pages never get this class, so they are
+ * unaffected by design.
+ */
+.dasom {
+  --font-heading: var(--font-dasom-serif);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading), var(--font-sans), Arial, Helvetica, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.fade-in {
+  animation: fadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes slideProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Scoped print view, shared by any modal that opts in via `.print-sheet`
+   (Beauty Receipt, Garage comparison sheet) — hides everything else on the
+   page (header/footer/backdrop/belt) without needing any JS state toggling,
+   by visibility rather than display so layout stays intact. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-sheet,
+  .print-sheet * {
+    visibility: visible;
+  }
+  .print-sheet {
+    position: fixed;
+    inset: 0;
+    max-height: none !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

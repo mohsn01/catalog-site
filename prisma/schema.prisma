@@ -1,0 +1,187 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Role {
+  ADMIN
+  STAFF
+  CUSTOMER
+}
+
+enum QuoteStatus {
+  PENDING
+  QUOTED
+  ACCEPTED
+  DECLINED
+  COMPLETED
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String
+  email         String         @unique
+  passwordHash  String
+  role          Role           @default(CUSTOMER)
+  createdAt     DateTime       @default(now())
+  comments      Comment[]
+  likes         Like[]
+  quoteRequests QuoteRequest[] @relation("CustomerQuoteRequests")
+  respondedQuotes QuoteRequest[] @relation("StaffResponses")
+  products      Product[]      @relation("CreatedByStaff")
+  sessions      Session[]
+  cartItems     CartItem[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+// Anonymous-visitor identity, mirroring Session's cookie-token pattern, so a
+// guest can build a cart and submit an inquiry before creating an account.
+model GuestSession {
+  id            String         @id @default(cuid())
+  token         String         @unique
+  expiresAt     DateTime
+  createdAt     DateTime       @default(now())
+  cartItems     CartItem[]
+  quoteRequests QuoteRequest[]
+}
+
+model Category {
+  id            String         @id @default(cuid())
+  name          String
+  slug          String         @unique
+  description   String?
+  imagePath     String?
+  createdAt     DateTime       @default(now())
+  products      Product[]
+  quoteRequests QuoteRequest[]
+}
+
+model Product {
+  id            String         @id @default(cuid())
+  title         String
+  slug          String         @unique
+  description   String?
+  price         Float
+  specs         String?        // JSON string of key/value spec pairs, e.g. {"Year":"2021","Mileage":"58,000 KM"}
+  tags          String?        // comma-separated filter tags, e.g. "SUV,New"
+  published     Boolean        @default(true)
+  featured      Boolean        @default(false)
+  categoryId    String
+  category      Category       @relation(fields: [categoryId], references: [id])
+  createdById   String?
+  createdBy     User?          @relation("CreatedByStaff", fields: [createdById], references: [id], onDelete: SetNull)
+  images        ProductImage[]
+  comments      Comment[]
+  likes         Like[]
+  quoteRequests QuoteRequest[]
+  cartItems     CartItem[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model CartItem {
+  id             String        @id @default(cuid())
+  userId         String?
+  user           User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  guestSessionId String?
+  guestSession   GuestSession? @relation(fields: [guestSessionId], references: [id], onDelete: Cascade)
+  productId      String
+  product        Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity       Int           @default(1)
+  variant        String        @default("")
+  createdAt      DateTime      @default(now())
+
+  @@unique([userId, guestSessionId, productId, variant])
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  path      String
+  label     String   @default("General") // e.g. Exterior, Interior, General
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  body      String
+  createdAt DateTime @default(now())
+}
+
+model Like {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([productId, userId])
+}
+
+model QuoteRequest {
+  id             String        @id @default(cuid())
+  productId      String?
+  product        Product?      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  categoryId     String?
+  category       Category?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  userId         String?
+  user           User?         @relation("CustomerQuoteRequests", fields: [userId], references: [id])
+  guestSessionId String?
+  guestSession   GuestSession? @relation(fields: [guestSessionId], references: [id], onDelete: SetNull)
+  guestName      String? // set only for anonymous (non-logged-in) submissions
+  guestEmail     String?
+  guestWhatsapp  String?
+  quantity       Int           @default(1)
+  variant        String?
+  message        String?
+  attachments    String? // JSON array of uploaded file paths
+
+  // Category-specific quick fields from the /inquiry wizard (Step 2) — each
+  // category only ever populates its own subset, the rest stay null.
+  compatibility  String? // Auto
+  partNumber     String? // Auto
+  vehicleMake    String? // Auto
+  vehicleModel   String? // Auto
+  vehicleYear    String? // Auto
+  dimensions     String? // Furniture
+  material       String? // Furniture, Fashion
+  grade          String? // Construction
+  unit           String? // Construction
+  size           String? // Fashion
+  color          String? // Fashion
+
+  // Universal Step 3 contact/delivery details
+  company          String?
+  deliveryCity     String?
+  deliveryCountry  String?
+  targetDate       String?
+  status         QuoteStatus   @default(PENDING)
+  quotedPrice    Float?
+  adminNote      String?
+  respondedById  String?
+  respondedBy    User?         @relation("StaffResponses", fields: [respondedById], references: [id], onDelete: SetNull)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
